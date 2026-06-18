@@ -1,0 +1,45 @@
+# trustyai-service.yaml
+
+# Which API/version handles this resource
+# Like telling Kubernetes "who understands this file"
+apiVersion: trustyai.opendatahub.io/v1
+
+# What type of resource we are creating
+# TrustyAIService = special TrustyAI resource type
+kind: TrustyAIService
+
+metadata:
+  # Name of this TrustyAI service
+  # This name will also become the pod name and route name
+  name: trustyai-service
+
+spec:
+
+  storage:
+    # How TrustyAI stores inference data
+    # PVC = Persistent Volume Claim (a dedicated disk space in OpenShift)
+    # Use DATABASE instead of PVC for production environments
+    format: "PVC"
+
+    # Folder path INSIDE the PVC where data.csv will be saved
+    # TrustyAI will automatically write inference data here
+    folder: "/inputs"
+
+    # How much disk space to allocate for storing inference data
+    # 1Gi = 1 Gigabyte, increase if you have large volume of inferences
+    size: "1Gi"
+
+  data:
+    # Name of the file where inference data (inputs + outputs) will be stored
+    # TrustyAI creates and manages this file automatically - you dont create it
+    filename: "data.csv"
+
+    # Format of the stored data file
+    # CSV = Comma Separated Values (like a spreadsheet)
+    format: "CSV"
+
+  metrics:
+    # How frequently TrustyAI reads data.csv and recalculates
+    # bias and drift metrics
+    # 5s = every 5 seconds (good for testing, increase for production eg: "60s")
+    schedule: "5s"
